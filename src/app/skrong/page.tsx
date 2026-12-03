@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { DeviceFrame, shotSrc } from "@/components/skrong/DeviceFrame";
-import { ShotTour } from "@/components/skrong/ShotTour";
+import { DeviceFrame } from "@/components/showcase/DeviceFrame";
+import { ShotTour } from "@/components/showcase/ShotTour";
+import { skrongScreens, skrongShotSrc as shotSrc, skrongShots } from "@/components/skrong/shots";
 
 const appStoreUrl = "https://apps.apple.com/us/app/id6758421780";
 const supportEmail = "support@michaelpace.dev";
@@ -86,13 +87,13 @@ export default function SkrongHome() {
           <p className="mt-3 text-sm text-stone-400">Pay once - use forever. No account. Completely private.</p>
 
           <div className="relative mt-14 aspect-[10/7] w-full max-w-5xl sm:mt-20">
-            <DeviceFrame device="ipad" className="absolute top-0 left-1/2 w-[52%] -translate-x-1/2">
+            <DeviceFrame device="ipad" size={skrongScreens.ipad} className="absolute top-0 left-1/2 w-[52%] -translate-x-1/2">
               <Image src={shotSrc("ipad", "programs")} alt="Skrong on iPad" fill preload sizes="52vw" className="object-cover" />
             </DeviceFrame>
-            <DeviceFrame device="iphone" className="absolute bottom-0 left-[8%] z-10 w-[20%]">
+            <DeviceFrame device="iphone" size={skrongScreens.iphone} className="absolute bottom-0 left-[8%] z-10 w-[20%]">
               <Image src={shotSrc("iphone", "hiit")} alt="Skrong on iPhone" fill preload sizes="20vw" className="object-cover" />
             </DeviceFrame>
-            <DeviceFrame device="duo" className="absolute right-[3%] bottom-0 z-10 w-[30%]">
+            <DeviceFrame device="duo" size={skrongScreens.duo} className="absolute right-[3%] bottom-0 z-10 w-[30%]">
               <Image src={shotSrc("duo", "active-workout")} alt="Skrong on Duo" fill preload sizes="30vw" className="object-cover" />
             </DeviceFrame>
           </div>
@@ -100,7 +101,12 @@ export default function SkrongHome() {
         <div aria-hidden className="h-px bg-gradient-to-r from-transparent via-orange-500/50 to-transparent" />
       </section>
 
-      <ShotTour />
+      <ShotTour
+        subtitle="One app for the weight room and the interval timer, on iPhone, iPad, and Duo."
+        shots={skrongShots}
+        screens={skrongScreens}
+        shotDir="/skrong"
+      />
 
       <section className="border-t border-border bg-card">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">

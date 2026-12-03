@@ -2,54 +2,15 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { DeviceFrame, devices, shotSrc, type Device } from "./DeviceFrame";
+import { DeviceFrame, devices, type Device, type ScreenSize } from "./DeviceFrame";
 
-const shots = [
-  {
-    id: "active-workout",
-    eyebrow: "Gym workouts",
-    title: "Log every set as you lift",
-    body: "Check off sets as you go, with last session’s weight right beside each one. Rate how hard each set felt, and a rest timer counts down before the next.",
-    points: ["Previous weights and reps for every set", "Effort rating per set", "Skip a rest or repeat a set in one tap"],
-  },
-  {
-    id: "hiit",
-    eyebrow: "Interval timers",
-    title: "A timer you can read from across the room",
-    body: "HIIT, Tabata, circuit, and round timers with a huge countdown and color-coded intervals. Skrong speaks each interval’s name, so you never have to look.",
-    points: ["Elapsed, interval, and remaining at a glance", "Spoken cues, beeps, or vibration", "Your music keeps playing"],
-  },
-  {
-    id: "programs",
-    eyebrow: "Programs",
-    title: "Programs that progress for you",
-    body: "Run a plan like StrongLifts 5×5 or build your own. Set how long it runs, which workouts it repeats, and how much weight to add each session.",
-    points: ["Weekly schedule of workouts", "Progression rules per exercise", "Repeats until the program ends"],
-  },
-  {
-    id: "exercises",
-    eyebrow: "Exercise library",
-    title: "Find the right exercise fast",
-    body: "Search the library or filter by muscle group and equipment, with an illustration for each exercise. Can’t find yours? Create it.",
-    points: ["Filter by muscle and equipment", "Illustrated exercises", "Add your own custom exercises"],
-  },
-  {
-    id: "supersets",
-    eyebrow: "Supersets",
-    title: "Mix lifting and intervals in one superset",
-    body: "Pair weighted sets with timed holds and intervals, then set the rounds and rests between them. Skrong walks you through every round.",
-    points: ["Reps, weights, and timed intervals together", "Rounds with rest between exercises", "Reorder anything mid-workout"],
-  },
-  {
-    id: "export",
-    eyebrow: "Export",
-    title: "Take your workouts anywhere",
-    body: "Export any workout as plain text and copy or share it with a coach, a friend, or your notes. Paste text back in and Skrong turns it into a template on device.",
-    points: ["Readable plain-text export", "Copy or share in one tap", "Import from text on supported devices"],
-  },
-];
-
-const deviceOrder: Device[] = ["iphone", "ipad", "duo"];
+export type Shot = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  points: string[];
+};
 
 // Desktop frame widths, capped so the whole device fits in the viewport.
 const stickyWidth: Record<Device, string> = {
@@ -63,10 +24,24 @@ const inlineWidth: Record<Device, string> = {
   duo: "w-72",
 };
 
-export function ShotTour() {
-  const [device, setDevice] = useState<Device>("iphone");
+export function ShotTour({
+  subtitle,
+  shots,
+  screens,
+  shotDir,
+}: {
+  subtitle: string;
+  shots: Shot[];
+  // The devices to offer, in picker order, with each one's screenshot size.
+  screens: Partial<Record<Device, ScreenSize>>;
+  // Screenshots live at <shotDir>/<device>/<shot id>.png.
+  shotDir: string;
+}) {
+  const deviceOrder = Object.keys(screens) as Device[];
+  const [device, setDevice] = useState<Device>(deviceOrder[0]);
   const [active, setActive] = useState(0);
   const steps = useRef<(HTMLLIElement | null)[]>([]);
+  const size = screens[device]!;
 
   // The step crossing the middle of the viewport drives the sticky device.
   useEffect(() => {
@@ -86,24 +61,22 @@ export function ShotTour() {
     <section id="tour" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-2xl text-center">
         <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">A closer look</h2>
-        <p className="mt-3 text-lg text-muted">
-          One app for the weight room and the interval timer, on iPhone, iPad, and Duo.
-        </p>
+        <p className="mt-3 text-lg text-muted">{subtitle}</p>
       </div>
 
       <div className="sticky top-4 z-20 mt-8 flex justify-center lg:hidden">
-        <DevicePicker device={device} onChange={setDevice} />
+        <DevicePicker deviceOrder={deviceOrder} device={device} onChange={setDevice} />
       </div>
 
       <div className="mt-8 lg:mt-0 lg:grid lg:grid-cols-2 lg:gap-16">
         <div className="hidden lg:block">
           <div className="sticky top-0 flex h-screen flex-col items-center justify-center gap-8 py-10">
-            <DevicePicker device={device} onChange={setDevice} />
-            <DeviceFrame device={device} className={`transition-[width] duration-500 ${stickyWidth[device]}`}>
+            <DevicePicker deviceOrder={deviceOrder} device={device} onChange={setDevice} />
+            <DeviceFrame device={device} size={size} className={`transition-[width] duration-500 ${stickyWidth[device]}`}>
               {shots.map((shot, i) => (
                 <Image
                   key={`${device}-${shot.id}`}
-                  src={shotSrc(device, shot.id)}
+                  src={`${shotDir}/${device}/${shot.id}.png`}
                   alt={i === active ? `${shot.title} on ${devices[device].label}` : ""}
                   fill
                   sizes="(min-width: 1024px) 40vw, 1px"
@@ -124,9 +97,9 @@ export function ShotTour() {
               data-index={i}
               className="flex flex-col items-center gap-8 lg:min-h-screen lg:flex-row lg:items-center"
             >
-              <DeviceFrame device={device} className={`lg:hidden ${inlineWidth[device]}`}>
+              <DeviceFrame device={device} size={size} className={`lg:hidden ${inlineWidth[device]}`}>
                 <Image
-                  src={shotSrc(device, shot.id)}
+                  src={`${shotDir}/${device}/${shot.id}.png`}
                   alt={`${shot.title} on ${devices[device].label}`}
                   fill
                   sizes="(min-width: 1024px) 1px, 90vw"
@@ -158,7 +131,15 @@ export function ShotTour() {
   );
 }
 
-function DevicePicker({ device, onChange }: { device: Device; onChange: (device: Device) => void }) {
+function DevicePicker({
+  deviceOrder,
+  device,
+  onChange,
+}: {
+  deviceOrder: Device[];
+  device: Device;
+  onChange: (device: Device) => void;
+}) {
   return (
     <div
       role="radiogroup"

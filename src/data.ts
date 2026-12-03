@@ -42,6 +42,17 @@ export const apps: App[] = [
     tags: ["SwiftUI", "SwiftData", "Swift 6", "HealthKit", "StoreKit"],
   },
   {
+    name: "Phork",
+    tagline: "A tuner, metronome, and voice memos, plus a theremin you play with your hands",
+    description:
+      "A tuner that reads every string in one strum, a metronome with tap tempo, and voice memos with folders, punch-in recording, and cleaner playback. The theremin tracks your hands through the front camera, all on device.",
+    icon: "/apps/phork/icon.png",
+    screenshots: ["tuner", "theremin", "memos", "playback", "recording", "metronome", "settings"].map(
+      (shot) => `/phork/iphone/${shot}.png`,
+    ),
+    tags: ["SwiftUI", "SwiftData", "Swift 6", "AVAudioEngine", "Accelerate", "Vision"],
+  },
+  {
     name: "Lanesnap",
     tagline: "Track every frame. Elevate your game.",
     description:
