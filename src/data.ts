@@ -50,6 +50,7 @@ export const apps: App[] = [
     screenshots: ["tuner", "theremin", "memos", "playback", "recording", "metronome", "settings"].map(
       (shot) => `/phork/iphone/${shot}.png`,
     ),
+    appStore: "https://apps.apple.com/us/app/phork-tuner-metronome/id6840689287",
     tags: ["SwiftUI", "SwiftData", "Swift 6", "AVAudioEngine", "Accelerate", "Vision"],
   },
   {

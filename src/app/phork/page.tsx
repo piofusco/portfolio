@@ -5,8 +5,7 @@ import { phorkScreens, phorkShotSrc as shotSrc, phorkShots } from "@/components/
 import { DeviceFrame } from "@/components/showcase/DeviceFrame";
 import { ShotTour } from "@/components/showcase/ShotTour";
 
-// Set once Phork is live on the App Store; until then the hero says it's coming soon.
-const appStoreUrl: string | undefined = undefined;
+const appStoreUrl = "https://apps.apple.com/us/app/phork-tuner-metronome/id6840689287";
 const supportEmail = "support@michaelpace.dev";
 
 const description =
@@ -74,20 +73,13 @@ export default function PhorkHome() {
             A tuner, a metronome, and voice memos for every practice session. Plus a theremin you play with your hands.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
-            {appStoreUrl ? (
-              <a
-                href={appStoreUrl}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-medium text-stone-950 transition hover:bg-stone-200"
-              >
-                <AppleLogo />
-                Download on the App Store
-              </a>
-            ) : (
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 font-medium text-stone-200">
-                <AppleLogo />
-                Coming soon to the App Store
-              </span>
-            )}
+            <a
+              href={appStoreUrl}
+              className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-medium text-stone-950 transition hover:bg-stone-200"
+            >
+              <AppleLogo />
+              Download on the App Store
+            </a>
             <a href="#tour" className="px-4 py-3 font-medium text-stone-300 transition hover:text-white">
               Take the tour ↓
             </a>
